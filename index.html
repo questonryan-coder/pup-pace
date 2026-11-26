@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pup Pace — The Right Walk, Down to the Minute</title>
+<meta name="description" content="Tell Pup Pace your dog's age, size, and energy — and today's heat — and get the right walk: minutes, miles, water, breaks, and a live timer that walks it with you.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0e1a14; --panel:#16281e; --panel2:#1c3325; --ink:#f2ead8; --muted:#b9c4ae;
+    --accent:#ffb340; --accent2:#7ed491; --danger:#ff7a6b; --warn:#ffd166; --line:#2e4a38;
+    --radius:18px;
+  }
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(1200px 600px at 20% -10%,#1d3a28 0%,var(--bg) 55%);color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.5;min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+  header{text-align:center;padding:28px 8px 8px}
+  .badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--accent2);
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+  h1{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.05;margin:14px 0 8px;font-weight:800}
+  h1 .sun{color:var(--accent)}
+  .tag{color:var(--muted);font-size:clamp(1rem,2.6vw,1.15rem);max-width:620px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:20px}
+  .card h2{font-size:1.25rem;margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+  label{display:block;font-size:.85rem;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px;text-transform:uppercase}
+  input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:12px;padding:12px 14px;font-size:1rem}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{flex:1 1 30%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:12px;padding:11px 6px;font-size:.95rem;cursor:pointer;transition:all .15s}
+  .seg button small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
+  .seg button.on{border-color:var(--accent);background:#2a2113;color:#ffe1a8;box-shadow:0 0 0 1px var(--accent) inset}
+  .seg button.on small{color:#d8b988}
+  .slider-row{display:flex;align-items:center;gap:14px}
+  input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+  .slider-val{font-size:1.3rem;font-weight:700;min-width:86px;text-align:right;color:var(--accent)}
+  .hidden{display:none!important}
+  .cta{width:100%;margin-top:22px;background:var(--accent);color:#231600;border:none;border-radius:14px;
+    padding:16px;font-size:1.12rem;font-weight:800;cursor:pointer;transition:transform .12s}
+  .cta:hover{transform:translateY(-1px)} .cta:active{transform:scale(.99)}
+  .verdict{border-radius:14px;padding:14px 16px;font-weight:600;margin-bottom:14px}
+  .verdict.go{background:#14301d;border:1px solid #2f6b3f;color:#b9f0c6}
+  .verdict.caution{background:#33270e;border:1px solid #7a5c17;color:#ffe3a1}
+  .verdict.nogo{background:#3a1712;border:1px solid #7c2d20;color:#ffc4b8}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .stat .num{font-size:1.45rem;font-weight:800;color:var(--accent)}
+  .stat .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .phases{list-style:none;margin-top:6px}
+  .phases li{display:flex;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);align-items:baseline}
+  .phases li:last-child{border-bottom:none}
+  .phases .dot{width:11px;height:11px;border-radius:50%;flex:none;position:relative;top:1px}
+  .phases .when{color:var(--muted);font-size:.85rem;min-width:96px}
+  .phases .what b{display:block}
+  .phases .what span{color:var(--muted);font-size:.9rem}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{flex:1 1 160px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:12px;padding:13px;font-size:1rem;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--accent2);color:#0c2413;border-color:var(--accent2)}
+  /* timer */
+  .timer-wrap{text-align:center}
+  .ring-box{position:relative;width:230px;height:230px;margin:8px auto}
+  .ring-box svg{transform:rotate(-90deg)}
+  .ring-bg{stroke:var(--line)} .ring-fg{stroke:var(--accent);transition:stroke-dashoffset .5s linear}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-time{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .ring-phase{color:var(--accent2);font-weight:700}
+  .ring-next{color:var(--muted);font-size:.85rem}
+  .tip-card{background:linear-gradient(160deg,#2a2113,#1c3325);border:1px solid #6b5518;text-align:center}
+  .tip-card h2{font-size:1.3rem}
+  .tip-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 10px}
+  .tip-btns a{background:var(--accent);color:#231600;text-decoration:none;font-weight:800;
+    padding:12px 18px;border-radius:999px;font-size:1rem;transition:transform .15s;display:inline-block}
+  .tip-btns a:hover{transform:scale(1.06) rotate(-1deg)}
+  .tip-line{color:var(--muted);font-size:.92rem}
+  .door{text-align:center;color:var(--muted);font-size:.95rem}
+  .door a{color:var(--accent2);font-weight:700}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
+  .rule-note{background:var(--bg);border-left:3px solid var(--accent);border-radius:8px;
+    padding:10px 14px;color:var(--muted);font-size:.9rem;margin-top:14px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.phases .when{min-width:74px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Phoenix dog-walker math · Free forever</span>
+    <h1>Pup <span class="sun">Pace</span></h1>
+    <p class="tag">Most dogs don't need a longer walk — they need the <b>right</b> walk. Tell Pup Pace who's on the leash and how hot it is out there, and get the minutes, miles, water, and breaks that actually fit — then start the timer and walk it together.</p>
+  </header>
+
+  <!-- BUILDER -->
+  <section class="card" id="builder">
+    <h2>Who's on the leash?</h2>
+    <p class="sub">Four quick answers. The plan rebuilds itself as you tap.</p>
+
+    <label for="dogName">Dog's name (optional)</label>
+    <input type="text" id="dogName" maxlength="24" placeholder="e.g. Harley" autocomplete="off">
+
+    <label>Life stage</label>
+    <div class="seg" id="stageSeg">
+      <button data-v="puppy">Puppy<small>under 1 year</small></button>
+      <button data-v="adult" class="on">Adult<small>1 to 6 years</small></button>
+      <button data-v="senior">Senior<small>7+ years</small></button>
+    </div>
+
+    <div id="puppyMonths">
+      <label>Puppy's age in months</label>
+      <div class="slider-row">
+        <input type="range" id="months" min="2" max="11" value="6">
+        <span class="slider-val" id="monthsVal">6 mo</span>
+      </div>
+      <div class="rule-note">The puppy rule a real walker lives by: <b>5 minutes of structured walking per month of age</b>, up to twice a day. Growing joints aren't built for miles yet — Pup Pace caps the plan there, no matter how wild the zoomies look.</div>
+    </div>
+
+    <label>Size</label>
+    <div class="seg" id="sizeSeg">
+      <button data-v="small">Small<small>under 25 lb</small></button>
+      <button data-v="medium" class="on">Medium<small>25–55 lb</small></button>
+      <button data-v="large">Large<small>56–90 lb</small></button>
+      <button data-v="xl">XL<small>90+ lb</small></button>
+    </div>
+
+    <label>Energy, honestly</label>
+    <div class="seg" id="energySeg">
+      <button data-v="low">Couch pro<small>sniff, stroll, home</small></button>
+      <button data-v="medium" class="on">Steady<small>happy to go, happy to stop</small></button>
+      <button data-v="high">Wired<small>still bouncing at the door</small></button>
+    </div>
+
+    <label>Air temperature out there</label>
+    <div class="slider-row">
+      <input type="range" id="temp" min="35" max="118" value="78">
+      <span class="slider-val" id="tempVal">78°F</span>
+    </div>
+
+    <label>Route surface</label>
+    <div class="seg" id="surfaceSeg">
+      <button data-v="shaded" class="on">Mostly shade / grass<small>the kind route</small></button>
+      <button data-v="mixed">Mixed sun &amp; shade<small>a normal neighborhood loop</small></button>
+      <button data-v="asphalt">Lots of open asphalt<small>parking lots, new subdivisions</small></button>
+    </div>
+
+    <button class="cta" id="buildBtn">Build the walk →</button>
+  </section>
+
+  <!-- PLAN -->
+  <section class="card hidden" id="planCard">
+    <h2 id="planTitle">Your walk</h2>
+    <p class="sub" id="planSub"></p>
+    <div class="verdict go" id="verdict"></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="stMin">–</div><div class="lbl">Minutes</div></div>
+      <div class="stat"><div class="num" id="stDist">–</div><div class="lbl">Miles</div></div>
+      <div class="stat"><div class="num" id="stWater">–</div><div class="lbl">Water (oz)</div></div>
+      <div class="stat"><div class="num" id="stBreaks">–</div><div class="lbl">Sniff breaks</div></div>
+    </div>
+    <ul class="phases" id="phaseList"></ul>
+    <div class="rule-note" id="planNote"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="startBtn">▶ Start the walk timer</button>
+      <button class="btn" id="copyBtn">Copy this plan</button>
+      <button class="btn" id="editBtn">Change answers</button>
+    </div>
+    <p class="sub" id="copyMsg" style="margin-top:10px"></p>
+  </section>
+
+  <!-- TIMER -->
+  <section class="card hidden" id="timerCard">
+    <div class="timer-wrap">
+      <h2 id="timerTitle">Walking</h2>
+      <p class="sub">Keep the phone in your pocket — Pup Pace chimes at every phase change.</p>
+      <div class="ring-box">
+        <svg width="230" height="230" viewBox="0 0 230 230">
+          <circle class="ring-bg" cx="115" cy="115" r="102" fill="none" stroke-width="13"/>
+          <circle class="ring-fg" id="ring" cx="115" cy="115" r="102" fill="none" stroke-width="13"
+            stroke-linecap="round" stroke-dasharray="641" stroke-dashoffset="641"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-time" id="clock">0:00</div>
+          <div class="ring-phase" id="phaseNow">Warm-up</div>
+          <div class="ring-next" id="phaseNext"></div>
+        </div>
+      </div>
+      <div class="row-btns">
+        <button class="btn primary" id="pauseBtn">Pause</button>
+        <button class="btn" id="endBtn">End walk</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="card hidden" id="doneCard">
+    <h2 id="doneTitle">Walk done. Good human.</h2>
+    <p class="sub" id="doneSub"></p>
+    <div class="row-btns">
+      <button class="btn primary" id="againBtn">Plan another walk</button>
+    </div>
+  </section>
+
+  <!-- TIP (home) -->
+  <section class="card tip-card" id="tipHome">
+    <h2>🍌 Feed KONG a banana</h2>
+    <div class="tip-btns">
+      <a href="https://paypal.me/queston/3" target="_blank" rel="noopener">Banana · $3</a>
+      <a href="https://paypal.me/queston/5" target="_blank" rel="noopener">Banana Bunch · $5</a>
+      <a href="https://paypal.me/queston/10" target="_blank" rel="noopener">Banana Feast · $10</a>
+    </div>
+    <p class="tip-line">Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+  </section>
+
+  <!-- TIP (end) -->
+  <section class="card tip-card hidden" id="tipEnd">
+    <h2>🍌 Feed KONG a banana</h2>
+    <div class="tip-btns">
+      <a href="https://paypal.me/queston/3" target="_blank" rel="noopener">Banana · $3</a>
+      <a href="https://paypal.me/queston/5" target="_blank" rel="noopener">Banana Bunch · $5</a>
+      <a href="https://paypal.me/queston/10" target="_blank" rel="noopener">Banana Feast · $10</a>
+    </div>
+    <p class="tip-line">Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+  </section>
+
+  <section class="card door">
+    Walking a dog in Phoenix heat every day is literally the day job behind this tool —
+    <a href="https://walknsit.com" target="_blank" rel="noopener">WalkNSit Elite Pet Care</a> is Queston's pet-care service for the Phoenix / Laveen / Ahwatukee area.
+    For the pavement-temperature check that pairs with this planner, try <a href="https://questonryan-coder.github.io/paw-heat-check/" target="_blank" rel="noopener">Paw Heat Check</a>.
+  </section>
+
+  <footer>Pup Pace · Made in Phoenix, Arizona · No signup, no tracking, no ads — your answers never leave this browser.<br>
+  General guidance, not veterinary advice — when in doubt, ask your vet and watch your dog, not the clock.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var state={stage:"adult",size:"medium",energy:"medium",surface:"shaded"};
+  var plan=null, timer=null;
+
+  function seg(id,key){
+    var el=document.getElementById(id);
+    el.addEventListener("click",function(e){
+      var b=e.target.closest("button"); if(!b)return;
+      el.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); state[key]=b.dataset.v;
+      if(key==="stage") document.getElementById("puppyMonths").classList.toggle("hidden",state.stage!=="puppy");
+    });
+  }
+  seg("stageSeg","stage"); seg("sizeSeg","size"); seg("energySeg","energy"); seg("surfaceSeg","surface");
+  document.getElementById("puppyMonths").classList.add("hidden");
+
+  var months=document.getElementById("months"), temp=document.getElementById("temp");
+  months.addEventListener("input",function(){document.getElementById("monthsVal").textContent=months.value+" mo"});
+  temp.addEventListener("input",function(){document.getElementById("tempVal").textContent=temp.value+"°F"});
+
+  var SPEED={small:2.1,medium:2.7,large:3.0,xl:2.8};       // comfortable mph
+  var SIZEW={small:0.7,medium:1,large:1.3,xl:1.6};          // water / effort weight
+
+  function buildPlan(){
+    var name=(document.getElementById("dogName").value||"").trim()||"your dog";
+    var t=+temp.value;
+    // base minutes from honest energy
+    var mins={low:20,medium:35,high:55}[state.energy];
+    var notes=[];
+    // life stage
+    if(state.stage==="puppy"){
+      var cap=+months.value*5;
+      if(mins>cap){mins=cap;notes.push("Capped at "+cap+" minutes by the puppy rule ("+months.value+" months × 5). Short and often beats long and rare at this age.");}
+      else notes.push("Inside the puppy rule cap of "+cap+" minutes ("+months.value+" months × 5).");
+    }
+    if(state.stage==="senior"){
+      mins=Math.round(mins*0.7);
+      notes.push("Senior discount applied — about 30% shorter, with longer sniff breaks. A senior's walk is a newspaper read, not a march: let them finish the article.");
+    }
+    // heat
+    var verdict, vclass;
+    if(t>=100){
+      mins=Math.round(mins*0.45); verdict="🔴 Shade-route only, and keep it short — at "+t+"°F the walk is a bathroom break with scenery, not exercise. The real walk happens at sunrise or after dark."; vclass="nogo";
+      notes.push("Heat cut the plan hard. Pavement can run 40–60°F hotter than the air — run Paw Heat Check before you step out.");
+    } else if(t>=90){
+      mins=Math.round(mins*0.65); verdict="🟠 Early or late only — at "+t+"°F, walk the shady side of the street, carry water for both of you, and cut it short at the first heavy pant."; vclass="caution";
+    } else if(t>=80){
+      mins=Math.round(mins*0.85); verdict="🟡 Warm-day walk — fine with shade and water. Watch for the tongue getting wide and the pace quietly dropping; that's the dog voting to go home."; vclass="caution";
+    } else {
+      verdict="🟢 Green light — "+t+"°F is walking weather. This is the full plan, no heat cuts."; vclass="go";
+    }
+    if(state.surface==="asphalt"&&t>=85){mins=Math.round(mins*0.85);notes.push("Open-asphalt route trimmed another 15% — blacktop stores heat and gives paws nowhere to cool off.");}
+    if(state.surface==="shaded"&&t>=90){notes.push("Good call on the shaded route — it's the only reason this plan is as long as it is at this temperature.");}
+    mins=Math.max(5,mins);
+    // distance: sniff-adjusted (dogs spend ~20% of a good walk standing still, reading the news)
+    var miles=+(mins/60*SPEED[state.size]*0.8).toFixed(1);
+    if(miles<0.1)miles=0.1;
+    // water: roughly 0.5 oz per 10 min per size-weight, doubled in real heat
+    var water=Math.round(mins/10*0.6*SIZEW[state.size]*(t>=90?2:t>=80?1.5:1));
+    water=Math.max(4,water);
+    // sniff breaks: one per ~12 min, 2 min each (3 for seniors)
+    var breaks=Math.max(1,Math.floor(mins/12));
+    var breakLen=state.stage==="senior"?3:2;
+    // phases
+    var warm=Math.max(2,Math.round(mins*0.12));
+    var cool=Math.max(3,Math.round(mins*0.18));
+    var steady=Math.max(2,mins-warm-cool);
+    var phases=[
+      {name:"Warm-up wander",mins:warm,color:"#7ed491",desc:"Easy pace, let the first sniffs happen. Muscles — theirs and yours — warm up before the real walking."},
+      {name:"Steady miles",mins:steady,color:"#ffb340",desc:"Your working pace, with "+breaks+" planned sniff break"+(breaks>1?"s":"")+" of about "+breakLen+" min. A break you plan is training; a break they drag you into is a negotiation you lost."},
+      {name:"Cool-down sniffari",mins:cool,color:"#8ecae6",desc:"Slow right down and let them choose the route home by nose. This decompression stretch is where the walk actually pays off in a calmer dog tonight."}
+    ];
+    return {name:name,mins:mins,miles:miles,water:water,breaks:breaks,verdict:verdict,vclass:vclass,phases:phases,notes:notes,temp:t};
+  }
+
+  function fmtClock(totalMin,atMin){
+    var s=Math.max(0,Math.round(atMin*60));
+    return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  }
+
+  function renderPlan(){
+    plan=buildPlan();
+    try{localStorage.setItem("puppace-last",JSON.stringify({name:plan.name,mins:plan.mins,miles:plan.miles}))}catch(e){}
+    document.getElementById("planTitle").textContent="The walk for "+plan.name;
+    document.getElementById("planSub").textContent="Built from "+plan.temp+"°F, a "+state.surface.replace("shaded","mostly shaded").replace("asphalt","mostly asphalt").replace("mixed","mixed")+" route, "+state.energy+" energy, "+state.size+" frame.";
+    var v=document.getElementById("verdict"); v.textContent=plan.verdict; v.className="verdict "+plan.vclass;
+    document.getElementById("stMin").textContent=plan.mins;
+    document.getElementById("stDist").textContent=plan.miles;
+    document.getElementById("stWater").textContent=plan.water;
+    document.getElementById("stBreaks").textContent=plan.breaks;
+    var ul=document.getElementById("phaseList"); ul.innerHTML=""; var at=0;
+    plan.phases.forEach(function(p){
+      var li=document.createElement("li");
+      li.innerHTML='<span class="dot" style="background:'+p.color+'"></span><span class="when">'+fmtClock(plan.mins,at)+' – '+fmtClock(plan.mins,at+p.mins)+'</span><span class="what"><b>'+p.name+' · '+p.mins+' min</b><span>'+p.desc+'</span></span>';
+      ul.appendChild(li); at+=p.mins;
+    });
+    document.getElementById("planNote").innerHTML=plan.notes.map(function(n){return "• "+n}).join("<br>")+
+      "<br>• Bring <b>"+plan.water+" oz of water</b> — and a way for the dog to actually drink it. A bottle you can't pour into anything is a decoration.";
+    document.getElementById("planCard").classList.remove("hidden");
+    document.getElementById("copyMsg").textContent="";
+    document.getElementById("planCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  document.getElementById("buildBtn").addEventListener("click",renderPlan);
+  document.getElementById("editBtn").addEventListener("click",function(){
+    document.getElementById("builder").scrollIntoView({behavior:"smooth"});
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    if(!plan)return;
+    var txt="🐾 Pup Pace plan for "+plan.name+": "+plan.mins+" min · "+plan.miles+" mi · "+plan.water+" oz water · "+plan.breaks+" sniff breaks. "+
+      plan.phases.map(function(p){return p.name+" "+p.mins+"m"}).join(" → ")+". "+plan.verdict.replace(/^[^\s]+\s/,"")+" — via Pup Pace https://questonryan-coder.github.io/pup-pace/";
+    function done(){document.getElementById("copyMsg").textContent="Copied — send it to whoever's holding the other end of the leash."}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){document.getElementById("copyMsg").textContent=txt})}
+    else{document.getElementById("copyMsg").textContent=txt}
+  });
+
+  /* ---- timer ---- */
+  var AC=null;
+  function chime(){
+    try{
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      [660,880].forEach(function(f,i){
+        var o=AC.createOscillator(),g=AC.createGain();
+        o.frequency.value=f;o.type="sine";o.connect(g);g.connect(AC.destination);
+        var t0=AC.currentTime+i*0.18;
+        g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.22,t0+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.5);
+        o.start(t0);o.stop(t0+0.55);
+      });
+    }catch(e){}
+  }
+  var CIRC=641;
+  function phaseAt(elapsedMin){
+    var at=0;
+    for(var i=0;i<plan.phases.length;i++){var p=plan.phases[i];
+      if(elapsedMin<at+p.mins)return{idx:i,phase:p,start:at};
+      at+=p.mins;}
+    return null;
+  }
+  function startTimer(){
+    if(!plan)return;
+    document.getElementById("planCard").classList.add("hidden");
+    document.getElementById("timerCard").classList.remove("hidden");
+    document.getElementById("timerTitle").textContent="Walking with "+plan.name;
+    document.getElementById("timerCard").scrollIntoView({behavior:"smooth"});
+    var startedAt=Date.now(), pausedMs=0, pauseStart=null, lastPhase=-1, finished=false;
+    var pauseBtn=document.getElementById("pauseBtn"); pauseBtn.textContent="Pause";
+    function tick(){
+      if(finished)return;
+      var now=Date.now();
+      var elapsedMs=(pauseStart?pauseStart:now)-startedAt-pausedMs;
+      var elapsedMin=elapsedMs/60000;
+      if(elapsedMin>=plan.mins){finishWalk(true);return}
+      var cur=phaseAt(elapsedMin);
+      if(cur&&cur.idx!==lastPhase){ if(lastPhase!==-1)chime(); lastPhase=cur.idx;
+        document.getElementById("phaseNow").textContent=cur.phase.name;
+        var nxt=plan.phases[cur.idx+1];
+        document.getElementById("phaseNext").textContent=nxt?("next: "+nxt.name+" at "+fmtClock(plan.mins,cur.start+cur.phase.mins)):"final stretch — head home";
+      }
+      var remain=plan.mins-elapsedMin, rs=Math.ceil(remain*60);
+      document.getElementById("clock").textContent=Math.floor(rs/60)+":"+String(rs%60).padStart(2,"0");
+      document.getElementById("ring").style.strokeDashoffset=String(CIRC*(1-elapsedMin/plan.mins));
+    }
+    timer=setInterval(tick,250); tick();
+    pauseBtn.onclick=function(){
+      if(pauseStart){pausedMs+=Date.now()-pauseStart;pauseStart=null;pauseBtn.textContent="Pause"}
+      else{pauseStart=Date.now();pauseBtn.textContent="Resume"}
+    };
+    document.getElementById("endBtn").onclick=function(){finishWalk(false)};
+    function finishWalk(complete){
+      if(finished)return; finished=true; clearInterval(timer); chime();
+      document.getElementById("timerCard").classList.add("hidden");
+      var d=document.getElementById("doneCard"); d.classList.remove("hidden");
+      document.getElementById("tipEnd").classList.remove("hidden");
+      document.getElementById("doneTitle").textContent=complete?("Walk complete — "+plan.name+" got the right walk."):("Walk ended early — still counts.");
+      document.getElementById("doneSub").textContent=complete?
+        plan.mins+" minutes, about "+plan.miles+" miles, "+plan.breaks+" sniff breaks. Check the paws, refill the water, and notice how much calmer the house is for the next few hours — that's the plan working.":
+        "A short walk on a hot or hard day beats a long walk that costs you. Rebuild the plan any time — it takes ten seconds.";
+      d.scrollIntoView({behavior:"smooth"});
+    }
+  }
+  document.getElementById("startBtn").addEventListener("click",startTimer);
+  document.getElementById("againBtn").addEventListener("click",function(){
+    document.getElementById("doneCard").classList.add("hidden");
+    document.getElementById("tipEnd").classList.add("hidden");
+    document.getElementById("planCard").classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+})();
+</script>
+</body>
+</html>
